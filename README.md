@@ -90,6 +90,16 @@ Todo corre en una sola instancia EC2 con Docker Compose (`deploy/aws/docker-comp
 
 Crea un registro **A** del dominio apuntando a la Elastic IP (en Cloudflare, con la nube **gris / DNS only**: el certificado lo saca Caddy y el límite de envíos por IP necesita la IP real del visitante). Sin dominio propio puedes usar `<ip-con-guiones>.sslip.io`, p. ej. `3-12-95-79.sslip.io`.
 
+#### Dirección sin dominio propio (CloudFront)
+
+Algunas redes corporativas bloquean `sslip.io`. Para tener una dirección neutra y que sí abra ahí, hay una distribución de **Amazon CloudFront** (`https://d1mjjuipg6olia.cloudfront.net`, Id `E1WCKHU8DT9AKV`) delante de la misma instancia:
+
+- Origen: `3-12-95-79.sslip.io` por HTTPS, sin caché (política `CachingDisabled`) y con `AllViewerExceptHostHeader`.
+- El origen agrega dos cabeceras: `X-Origen-CloudFront` (una clave secreta igual a `CLOUDFRONT_SECRETO` del `.env`) y `X-Host-Publico` (el nombre `*.cloudfront.net`).
+- La app (`Servicios/OrigenCloudFront.cs`) solo confía en las cabeceras de CloudFront si traen esa clave. En ese caso toma la IP real del visitante de `CloudFront-Viewer-Address`, para el límite de envíos, y usa `X-Host-Publico` para los enlaces de los correos.
+
+Si cambias la clave, cámbiala en las dos partes: en el `.env` (`docker compose up -d app`) y en la cabecera del origen de CloudFront.
+
 ### 3. Configurar y levantar
 
 ```bash

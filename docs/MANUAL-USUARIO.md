@@ -165,11 +165,11 @@ La misma página puede atender a varias empresas u organizaciones a la vez. Cada
 
 | Para | Dirección |
 |---|---|
-| Participantes de la empresa | `https://3-12-95-79.sslip.io/<empresa>` |
-| Organizador de la empresa | `https://3-12-95-79.sslip.io/<empresa>/gestion` (con la clave de esa empresa) |
-| Administrador general | `https://3-12-95-79.sslip.io/admin` (con la clave general) |
+| Participantes de la empresa | `https://d1mjjuipg6olia.cloudfront.net/<empresa>` |
+| Organizador de la empresa | `https://d1mjjuipg6olia.cloudfront.net/<empresa>/gestion` (con la clave de esa empresa) |
+| Administrador general | `https://d1mjjuipg6olia.cloudfront.net/admin` (con la clave general) |
 
-(La Red Cetino-Monteagudo-Rivera también usa `https://red-cetino-monteagudo-rivera.org`; ambas direcciones llevan a la misma página.)
+(La Red Cetino-Monteagudo-Rivera también usa `https://red-cetino-monteagudo-rivera.org`; todas las direcciones llevan a la misma página.)
 
 En **/admin** el administrador general:
 
