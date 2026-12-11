@@ -104,6 +104,7 @@ builder.Services.AddRateLimiter(o =>
 var app = builder.Build();
 
 app.UseForwardedHeaders();
+app.UseMiddleware<OrigenCloudFront>();
 
 if (!app.Environment.IsDevelopment())
 {

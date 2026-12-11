@@ -260,3 +260,14 @@ public class ReglasInscripcionTests
         Assert.Null(p.Correo);
     }
 }
+
+public class OrigenCloudFrontTests
+{
+    [Theory]
+    [InlineData("203.0.113.5:443", "203.0.113.5")]
+    [InlineData("2001:db8::1:51234", "2001:db8::1")]
+    [InlineData("", null)]
+    [InlineData("basura", null)]
+    public void Extrae_la_ip_sin_puerto(string valor, string? esperado) =>
+        Assert.Equal(esperado, OrigenCloudFront.IpDeVisitante(valor)?.ToString());
+}

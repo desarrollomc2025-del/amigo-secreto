@@ -25,6 +25,7 @@ services:
       Correo__Usuario: ${CORREO_USUARIO:-}
       Correo__Clave: ${CORREO_CLAVE:-}
       Correo__Remitente: ${CORREO_REMITENTE:-}
+      CLOUDFRONT_SECRETO: ${CLOUDFRONT_SECRETO:-}
       TZ: America/Mexico_City
     volumes:
       - llaves:/llaves
