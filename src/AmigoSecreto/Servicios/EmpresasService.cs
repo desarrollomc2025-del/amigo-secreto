@@ -79,6 +79,19 @@ public sealed class EmpresasService(AppDbContext db, InicializadorBaseDatos inic
         return Resultado.Exito(empresa.Slug);
     }
 
+    /// <summary>Lo que el organizador cambia desde su panel: fecha del sorteo y cómo es el intercambio.</summary>
+    public async Task<Resultado> ActualizarIntercambioAsync(int id, IntercambioForm form)
+    {
+        await inicializador.EsperarAsync();
+        var empresa = await db.Empresas.SingleOrDefaultAsync(e => e.Id == id);
+        if (empresa is null) return Resultado.Falla("La empresa ya no existe.");
+        empresa.FechaSorteo = Texto.Limpiar(form.FechaSorteo);
+        form.CopiarIntercambio(empresa);
+        await db.SaveChangesAsync();
+        logger.LogInformation("El organizador de {Slug} cambió la configuración del intercambio.", empresa.Slug);
+        return Resultado.Exito();
+    }
+
     /// <summary>La empresa pasa a mostrarse en «/» y en las direcciones sin empresa; las demás dejan de serlo.</summary>
     public async Task<Resultado> HacerPredeterminadaAsync(int id)
     {
@@ -101,7 +114,7 @@ public sealed class EmpresasService(AppDbContext db, InicializadorBaseDatos inic
     }
 }
 
-public sealed class EmpresaForm
+public sealed class EmpresaForm : IConfigIntercambio
 {
     public const string MensajeSlug =
         "La dirección solo admite minúsculas sin tildes, números y guiones (sin guion al inicio o al final), máximo 40 caracteres.";
@@ -166,6 +179,55 @@ public sealed class EmpresaForm
     };
 
     /// <summary>Copia a la empresa la configuración del intercambio.</summary>
+    public void CopiarIntercambio(Empresa e)
+    {
+        e.Articulo = Texto.Limpiar(Articulo).ToLowerInvariant();
+        e.CantidadOpciones = Math.Clamp(CantidadOpciones, 1, ReglasInscripcion.MaximoOpciones);
+        e.PedirLugarCompra = PedirLugarCompra;
+        e.ModoCorreo = Enum.IsDefined(ModoCorreo) ? ModoCorreo : ModoCorreo.Obligatorio;
+        e.EnviarCorreoAlSortear = EnviarCorreoAlSortear;
+    }
+}
+
+/// <summary>Lo que define cómo es el intercambio de una empresa; lo edita el administrador o el organizador.</summary>
+public interface IConfigIntercambio
+{
+    string? Articulo { get; set; }
+    int CantidadOpciones { get; set; }
+    bool PedirLugarCompra { get; set; }
+    ModoCorreo ModoCorreo { get; set; }
+    bool EnviarCorreoAlSortear { get; set; }
+    void CopiarIntercambio(Empresa e);
+}
+
+/// <summary>Configuración que el organizador cambia desde su panel: la fecha del sorteo y cómo es el intercambio.</summary>
+public sealed class IntercambioForm : IConfigIntercambio
+{
+    [StringLength(150, ErrorMessage = "La fecha admite hasta 150 caracteres.")]
+    public string? FechaSorteo { get; set; }
+
+    [Required(ErrorMessage = "Escribe qué se intercambia, p. ej. «regalo» o «postre».")]
+    [StringLength(40, MinimumLength = 2, ErrorMessage = "Lo que se intercambia debe tener entre 2 y 40 caracteres.")]
+    public string? Articulo { get; set; }
+
+    [Range(1, ReglasInscripcion.MaximoOpciones, ErrorMessage = "Elige de 1 a 3 opciones.")]
+    public int CantidadOpciones { get; set; } = 1;
+
+    // Igual que en EmpresaForm: las casillas sin marcar no se envían, así que empiezan en false.
+    public bool PedirLugarCompra { get; set; }
+    public ModoCorreo ModoCorreo { get; set; } = ModoCorreo.Obligatorio;
+    public bool EnviarCorreoAlSortear { get; set; }
+
+    public static IntercambioForm Desde(Empresa e) => new()
+    {
+        FechaSorteo = e.FechaSorteo,
+        Articulo = e.Articulo,
+        CantidadOpciones = e.CantidadOpciones,
+        PedirLugarCompra = e.PedirLugarCompra,
+        ModoCorreo = e.ModoCorreo,
+        EnviarCorreoAlSortear = e.EnviarCorreoAlSortear,
+    };
+
     public void CopiarIntercambio(Empresa e)
     {
         e.Articulo = Texto.Limpiar(Articulo).ToLowerInvariant();

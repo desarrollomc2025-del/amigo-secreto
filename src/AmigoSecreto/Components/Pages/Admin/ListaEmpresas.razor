@@ -38,7 +38,7 @@
                             @(e.SorteoRealizado ? "Sorteo realizado" : "Inscripciones abiertas")
                         </span>
                         <small>@inscritos inscritos@(e.Predeterminada ? " · ⭐ página principal" : "")</small>
-                        <small>@ReglasInscripcion.Emoji(e) @ResumenIntercambio(e)</small>
+                        <small>@ReglasInscripcion.Emoji(e) @ReglasInscripcion.Resumen(e)</small>
                     </div>
                     <div class="participante-acciones">
                         <a href="@EmpresaActual.Ruta(e, "gestion")" class="btn btn-chico btn-primario">Panel</a>
@@ -103,21 +103,6 @@
     {
         Form ??= EmpresaForm.Nueva();
         lista = await Empresas.ListarAsync();
-    }
-
-    private static string ResumenIntercambio(Empresa e)
-    {
-        var n = ReglasInscripcion.Opciones(e);
-        var partes = new List<string> { n == 1 ? $"1 {e.Articulo}" : $"{n} opciones de {e.Articulo}" };
-        if (e.PedirLugarCompra) partes.Add("con lugar de compra");
-        partes.Add(e.ModoCorreo switch
-        {
-            ModoCorreo.Obligatorio => "correo obligatorio",
-            ModoCorreo.Opcional => "correo opcional",
-            _ => "sin correo",
-        });
-        if (e.EnviaCorreoAlSortear) partes.Add("envía el resultado por correo");
-        return string.Join(" · ", partes);
     }
 
     private async Task CrearAsync()

@@ -176,7 +176,7 @@ En **/admin** el administrador general:
 - **Crea una empresa**: nombre, dirección (p. ej. `acme`; si se deja vacía se arma con el nombre), subtítulo, fecha del sorteo, la clave de su organizador y **cómo será el intercambio** (ver abajo). La dirección no se puede cambiar después.
 - **Edita** el nombre, el subtítulo, la fecha, la clave del organizador o cómo es el intercambio.
 
-**¿Cómo será el intercambio?** Cada empresa lo configura a su medida:
+**¿Cómo será el intercambio?** Lo decide cada empresa. El **organizador** lo cambia desde su panel con **⚙️ Configurar**, junto con la fecha del sorteo; el administrador general también puede hacerlo en /admin.
 
 | Opción | Qué hace |
 |---|---|

@@ -16,6 +16,7 @@
     <div class="titulo-con-accion">
         <h1>Panel del organizador</h1>
         <div class="participante-acciones">
+            <a href="@Ruta("gestion/configuracion")" class="btn btn-enlace">⚙️ Configurar</a>
             @if (Politicas.EsAdministrador(HttpContext.User))
             {
                 <a href="admin" class="btn btn-enlace">🏢 Empresas</a>
@@ -60,6 +61,8 @@
             <div class="estadistica"><span class="numero">@resumen.Asistentes</span><span>Asistirán</span></div>
             <div class="estadistica"><span class="numero">@resumen.NoAsistentes</span><span>No asistirán</span></div>
         </div>
+
+        <p class="ayuda">@ReglasInscripcion.Emoji(resumen.Empresa) @ReglasInscripcion.Resumen(resumen.Empresa) · <a href="@Ruta("gestion/configuracion")">cambiar</a></p>
 
         <div class="estado-sorteo @(resumen.Empresa.SorteoRealizado ? "realizado" : "")">
             @if (resumen.Empresa.SorteoRealizado)
@@ -187,6 +190,7 @@
             "rehecho" => "🔁 Se generó una nueva asignación.",
             "reiniciado" => "↩️ Sorteo reiniciado: se borraron las asignaciones y las inscripciones están abiertas.",
             "limpiado" => "🧹 Se borraron todas las inscripciones y el sorteo. Todo listo para un intercambio nuevo.",
+            "configurado" => "⚙️ Configuración guardada.",
             _ => null,
         }
         : null;

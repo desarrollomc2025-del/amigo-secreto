@@ -1,0 +1,67 @@
+@page "/gestion/configuracion"
+@page "/{EmpresaSlug}/gestion/configuracion"
+@inherits PaginaEmpresa
+@attribute [Authorize(Roles = Politicas.RolesGestion)]
+@inject EmpresasService Empresas
+
+<PageTitle>Configuración · @NombreEmpresa</PageTitle>
+
+@if (Emp is null || Form is null)
+{
+    return;
+}
+
+<section class="tarjeta">
+    <div class="titulo-con-accion">
+        <h1>⚙️ Configurar el intercambio</h1>
+        <a href="@Ruta("gestion")" class="btn btn-enlace">← Volver al panel</a>
+    </div>
+    <p class="lead">Decide cómo se inscriben los participantes de <strong>@Emp.Nombre</strong> y si se les envía correo.</p>
+
+    @if (error is not null)
+    {
+        <div class="aviso aviso-error" role="alert">@error</div>
+    }
+
+    <EditForm Model="Form" FormName="intercambio" OnValidSubmit="GuardarAsync" class="formulario">
+        <DataAnnotationsValidator />
+
+        <div class="campo">
+            <label for="cfg-fecha">¿Cuándo será el sorteo?</label>
+            <InputText id="cfg-fecha" @bind-Value="Form.FechaSorteo" maxlength="150" placeholder="Ej.: el viernes 18 de diciembre a las 6:00 p. m." />
+            <p class="ayuda">Se muestra en la portada y en el correo con el código. Puede quedar vacío.</p>
+            <ValidationMessage For="() => Form.FechaSorteo" class="error-campo" />
+        </div>
+
+        <CamposIntercambio Form="Form" AvisoInscritos="true" />
+
+        <button type="submit" class="btn btn-primario btn-bloque">💾 Guardar configuración</button>
+    </EditForm>
+</section>
+
+@code {
+    [SupplyParameterFromForm(FormName = "intercambio")]
+    private IntercambioForm? Form { get; set; }
+
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await CargarGestionAsync("gestion/configuracion"))
+        {
+            Form = null; // sin acceso: no se muestra ni se procesa el formulario
+            return;
+        }
+        Form ??= IntercambioForm.Desde(Emp!);
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (Emp is null || Form is null) return;
+        var r = await Empresas.ActualizarIntercambioAsync(Emp.Id, Form);
+        if (r.Ok)
+            Navegacion.NavigateTo($"{Ruta("gestion")}?m=configurado");
+        else
+            error = r.Error;
+    }
+}

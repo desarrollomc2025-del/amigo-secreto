@@ -25,58 +25,7 @@
     <ValidationMessage For="() => Form.Subtitulo" class="error-campo" />
 </div>
 
-<fieldset class="bloque-config">
-    <legend>🎁 ¿Cómo será el intercambio?</legend>
-
-    <div class="campo">
-        <label for="emp-articulo">¿Qué se intercambia? <span class="obligatorio" aria-hidden="true">*</span></label>
-        <InputText id="emp-articulo" @bind-Value="Form.Articulo" required minlength="2" maxlength="40" list="articulos" placeholder="Ej.: regalo" />
-        <datalist id="articulos"><option value="regalo"></option><option value="postre"></option><option value="libro"></option></datalist>
-        <p class="ayuda">En singular y minúsculas. Se usa en los textos: «¿Qué <em>regalo</em> te gustaría recibir?».</p>
-        <ValidationMessage For="() => Form.Articulo" class="error-campo" />
-    </div>
-
-    <div class="campo">
-        <label for="emp-opciones">¿Cuántas opciones escribe cada participante?</label>
-        <InputSelect id="emp-opciones" @bind-Value="Form.CantidadOpciones">
-            <option value="1">1 opción</option>
-            <option value="2">2 opciones</option>
-            <option value="3">3 opciones (p. ej. «elige 3 posibles regalos»)</option>
-        </InputSelect>
-        <p class="ayuda">Quien le regala ve todas las opciones y elige una.</p>
-        <ValidationMessage For="() => Form.CantidadOpciones" class="error-campo" />
-    </div>
-
-    <div class="campo">
-        <label class="opcion">
-            <InputCheckbox @bind-Value="Form.PedirLugarCompra" />
-            <span>Preguntar dónde se puede comprar</span>
-        </label>
-    </div>
-
-    <div class="campo">
-        <label for="emp-correo">Correo del participante</label>
-        <InputSelect id="emp-correo" @bind-Value="Form.ModoCorreo">
-            <option value="@ModoCorreo.Obligatorio">Obligatorio</option>
-            <option value="@ModoCorreo.Opcional">Opcional</option>
-            <option value="@ModoCorreo.NoPedir">No pedirlo</option>
-        </InputSelect>
-        <p class="ayuda">Al inscribirse se le envía su código a ese correo. Sin correo, debe anotar su código.</p>
-    </div>
-
-    <div class="campo">
-        <label class="opcion">
-            <InputCheckbox @bind-Value="Form.EnviarCorreoAlSortear" />
-            <span>Enviar a cada uno su amigo secreto por correo al realizar el sorteo</span>
-        </label>
-        <p class="ayuda">Solo a quienes dejaron correo. Si no se marca, cada quien lo ve con su código (el organizador puede enviarlo después desde su panel).</p>
-    </div>
-
-    @if (!Creando)
-    {
-        <p class="ayuda">Si cambias esto con personas ya inscritas, pueden completar los datos nuevos editando su inscripción con su código.</p>
-    }
-</fieldset>
+<CamposIntercambio Form="Form" AvisoInscritos="!Creando" />
 
 <div class="campo">
     <label for="emp-fecha">¿Cuándo será el sorteo?</label>

@@ -112,6 +112,22 @@ public static class ReglasInscripcion
 
     public static string Mayuscula(string texto) =>
         texto.Length == 0 ? texto : char.ToUpperInvariant(texto[0]) + texto[1..];
+
+    /// <summary>«3 opciones de regalo · correo obligatorio · envía el resultado por correo».</summary>
+    public static string Resumen(Empresa e)
+    {
+        var n = Opciones(e);
+        var partes = new List<string> { n == 1 ? $"1 {e.Articulo}" : $"{n} opciones de {e.Articulo}" };
+        if (e.PedirLugarCompra) partes.Add("con lugar de compra");
+        partes.Add(e.ModoCorreo switch
+        {
+            ModoCorreo.Obligatorio => "correo obligatorio",
+            ModoCorreo.Opcional => "correo opcional",
+            _ => "sin correo",
+        });
+        partes.Add(e.EnviaCorreoAlSortear ? "envía el resultado por correo al sortear" : "no envía el resultado por correo");
+        return string.Join(" · ", partes);
+    }
 }
 
 /// <summary>Valida el formato del correo con <see cref="Correo.EsValido"/>.</summary>
