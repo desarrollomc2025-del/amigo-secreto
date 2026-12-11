@@ -259,6 +259,19 @@ public class ReglasInscripcionTests
         ReglasInscripcion.Copiar(Empresa(correo: Data.ModoCorreo.Opcional), Form(correo: "  "), p);
         Assert.Null(p.Correo);
     }
+
+    [Fact]
+    public void Monto_se_limpia_y_aparece_en_los_textos()
+    {
+        var e = Empresa();
+        Assert.Null(ReglasInscripcion.TextoMonto(e));
+        Assert.DoesNotContain("monto", ReglasInscripcion.Resumen(e));
+
+        new IntercambioForm { Articulo = "regalo", CantidadOpciones = 1, MontoIntercambio = "  entre Q100   y Q150 " }.CopiarIntercambio(e);
+        Assert.Equal("entre Q100 y Q150", e.MontoIntercambio);
+        Assert.Equal("Monto del regalo: entre Q100 y Q150", ReglasInscripcion.TextoMonto(e));
+        Assert.Contains("monto entre Q100 y Q150", ReglasInscripcion.Resumen(e));
+    }
 }
 
 public class OrigenCloudFrontTests

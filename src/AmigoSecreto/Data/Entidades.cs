@@ -25,7 +25,7 @@ public sealed class Empresa
     /// <summary>La que se muestra en la página principal (/) y en las direcciones sin empresa. Como máximo una.</summary>
     public bool Predeterminada { get; set; }
 
-    // ---------- Cómo es el intercambio (se configura en /admin) ----------
+    // ---------- Cómo es el intercambio (lo configuran el administrador y el organizador) ----------
 
     /// <summary>Qué se intercambia, en singular y minúsculas: «postre», «regalo», «libro»…</summary>
     public string Articulo { get; set; } = "postre";
@@ -35,6 +35,9 @@ public sealed class Empresa
 
     /// <summary>Si la inscripción pregunta dónde se puede comprar.</summary>
     public bool PedirLugarCompra { get; set; } = true;
+
+    /// <summary>Monto del intercambio en texto libre: «Q100», «entre Q100 y Q150». Vacío = sin monto definido.</summary>
+    public string MontoIntercambio { get; set; } = "";
 
     public ModoCorreo ModoCorreo { get; set; } = ModoCorreo.Obligatorio;
 

@@ -113,11 +113,16 @@ public static class ReglasInscripcion
     public static string Mayuscula(string texto) =>
         texto.Length == 0 ? texto : char.ToUpperInvariant(texto[0]) + texto[1..];
 
+    /// <summary>«Monto del regalo: Q100», o null si la empresa no definió monto.</summary>
+    public static string? TextoMonto(Empresa e) =>
+        e.MontoIntercambio.Length > 0 ? $"Monto del {e.Articulo}: {e.MontoIntercambio}" : null;
+
     /// <summary>«3 opciones de regalo · correo obligatorio · envía el resultado por correo».</summary>
     public static string Resumen(Empresa e)
     {
         var n = Opciones(e);
         var partes = new List<string> { n == 1 ? $"1 {e.Articulo}" : $"{n} opciones de {e.Articulo}" };
+        if (e.MontoIntercambio.Length > 0) partes.Add($"monto {e.MontoIntercambio}");
         if (e.PedirLugarCompra) partes.Add("con lugar de compra");
         partes.Add(e.ModoCorreo switch
         {

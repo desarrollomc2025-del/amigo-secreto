@@ -20,6 +20,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(x => x.FechaSorteo).HasMaxLength(150);
             e.Property(x => x.ClaveHash).HasMaxLength(200).IsUnicode(false);
             e.Property(x => x.Articulo).HasMaxLength(40);
+            e.Property(x => x.MontoIntercambio).HasMaxLength(60);
             e.HasIndex(x => x.Slug).IsUnique();
         });
 

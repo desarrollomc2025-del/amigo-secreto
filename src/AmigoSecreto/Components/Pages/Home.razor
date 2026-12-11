@@ -40,6 +40,10 @@ else
             {
                 <div class="aviso aviso-exito">📅 El sorteo del amigo secreto se hará <strong>@Emp.FechaSorteo</strong></div>
             }
+            @if (Emp.MontoIntercambio.Length > 0)
+            {
+                <div class="aviso aviso-exito">💰 Monto del @Emp.Articulo: <strong>@Emp.MontoIntercambio</strong></div>
+            }
             <div class="acciones">
                 <a class="btn btn-primario btn-grande" href="@Ruta("inscripcion")">✍️ Inscribirme</a>
                 <a class="btn btn-secundario btn-grande" href="@Ruta("consulta")">🔑 Ya tengo mi código</a>
@@ -53,7 +57,7 @@ else
             <li><strong>Inscríbete</strong> con tu nombre y escribe @ReglasInscripcion.QueEscribe(Emp)@(Emp.PedirLugarCompra ? " y dónde se compra" : "").</li>
             <li><strong>Guarda tu código</strong> de 6 caracteres. Con él puedes editar tu inscripción.</li>
             <li><strong>Espera el sorteo</strong>@(Emp.FechaSorteo.Length > 0 ? " " + Emp.FechaSorteo.TrimEnd('.') : ""). Al cerrarse las inscripciones, el organizador lo realiza.</li>
-            <li><strong>Abre tu regalo</strong> con tu código y descubre a quién le regalarás. 🤫</li>
+            <li><strong>Abre tu regalo</strong> con tu código y descubre a quién le regalarás@(Emp.MontoIntercambio.Length > 0 ? $" (monto: {Emp.MontoIntercambio})" : ""). 🤫</li>
         </ol>
     </section>
 }

@@ -78,6 +78,9 @@ public sealed class InicializadorBaseDatos(IServiceScopeFactory scopeFactory, IL
         "IF COL_LENGTH('Empresas', 'EnviarCorreoAlSortear') IS NULL ALTER TABLE Empresas ADD EnviarCorreoAlSortear bit NOT NULL CONSTRAINT DF_Empresas_EnviarCorreoAlSortear DEFAULT 1;",
         "IF COL_LENGTH('Participantes', 'Opcion2') IS NULL ALTER TABLE Participantes ADD Opcion2 nvarchar(150) NOT NULL CONSTRAINT DF_Participantes_Opcion2 DEFAULT N'';",
         "IF COL_LENGTH('Participantes', 'Opcion3') IS NULL ALTER TABLE Participantes ADD Opcion3 nvarchar(150) NOT NULL CONSTRAINT DF_Participantes_Opcion3 DEFAULT N'';",
+
+        // v5: monto del intercambio (vacío = sin definir).
+        "IF COL_LENGTH('Empresas', 'MontoIntercambio') IS NULL ALTER TABLE Empresas ADD MontoIntercambio nvarchar(60) NOT NULL CONSTRAINT DF_Empresas_MontoIntercambio DEFAULT N'';",
     ];
     private readonly TaskCompletionSource listo = new(TaskCreationOptions.RunContinuationsAsynchronously);
 

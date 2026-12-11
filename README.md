@@ -165,7 +165,7 @@ docker compose start app
 
 ### Migración de bases anteriores
 
-La app usa `EnsureCreated` y aplica al iniciar pasos SQL idempotentes (`InicializadorBaseDatos.Migraciones`). Al pasar a varias empresas, los inscritos y el sorteo existentes quedan en la empresa `red-cmr` (principal) y se elimina la tabla `EstadoSorteo`. Al agregar la configuración del intercambio, las empresas existentes quedan como antes (un postre, con lugar de compra y correo obligatorio); la columna `Postre` guarda la primera opción y se agregan `Opcion2` y `Opcion3`.
+La app usa `EnsureCreated` y aplica al iniciar pasos SQL idempotentes (`InicializadorBaseDatos.Migraciones`). Al pasar a varias empresas, los inscritos y el sorteo existentes quedan en la empresa `red-cmr` (principal) y se elimina la tabla `EstadoSorteo`. Al agregar la configuración del intercambio, las empresas existentes quedan como antes (un postre, con lugar de compra y correo obligatorio); la columna `Postre` guarda la primera opción y se agregan `Opcion2` y `Opcion3`. Después se agregó `Empresas.MontoIntercambio` (vacío = sin monto), que define el organizador en ⚙️ Configurar.
 
 ## Integración continua
 

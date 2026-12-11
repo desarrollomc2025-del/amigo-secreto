@@ -182,6 +182,7 @@ En **/admin** el administrador general:
 |---|---|
 | ¿Qué se intercambia? | La palabra que usan los textos: «regalo», «postre», «libro»… («¿Qué *regalo* te gustaría recibir?»). |
 | Cantidad de opciones | Cada participante escribe 1, 2 o 3 opciones (p. ej. «elige 3 posibles regalos»); quien le regala ve todas y escoge una. |
+| Monto del intercambio | Texto libre, p. ej. «Q100» o «entre Q100 y Q150». Se muestra en la portada, en la inscripción, al revelar el amigo secreto y en los correos. Vacío = sin monto. |
 | Preguntar dónde se puede comprar | Agrega la pregunta «¿Dónde se puede comprar?». |
 | Correo del participante | **Obligatorio**, **opcional** o **no pedirlo**. Sin correo, el participante debe anotar su código. |
 | Enviar el amigo secreto por correo al sortear | Al pulsar **Realizar sorteo** (o **Rehacer**), a cada participante con correo le llega su amigo secreto y lo que le gustaría recibir. Desde el panel se puede **reenviar**. |

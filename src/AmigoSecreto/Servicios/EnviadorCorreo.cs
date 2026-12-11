@@ -45,6 +45,11 @@ public sealed class EnviadorCorreo(OpcionesCorreo opciones, ILogger<EnviadorCorr
         var fechaHtml = empresa.FechaSorteo.Length > 0
             ? $"""<p style="background:#eef7ee;border-left:4px solid #2e7d32;padding:10px 12px;border-radius:4px">📅 El sorteo del amigo secreto se hará <strong>{WebUtility.HtmlEncode(empresa.FechaSorteo)}</strong></p>"""
             : "";
+        if (ReglasInscripcion.TextoMonto(empresa) is string monto)
+        {
+            fechaTexto = fechaTexto.Length > 0 ? $"{fechaTexto}\n💰 {monto}" : $"💰 {monto}";
+            fechaHtml += $"""<p style="background:#fff4d6;border-left:4px solid #c98a00;padding:10px 12px;border-radius:4px">💰 {WebUtility.HtmlEncode(monto)}</p>""";
+        }
 
         var nombreHtml = WebUtility.HtmlEncode(nombre);
         var urlHtml = WebUtility.HtmlEncode(urlConsulta);
@@ -159,6 +164,8 @@ public sealed class EnviadorCorreo(OpcionesCorreo opciones, ILogger<EnviadorCorr
             bloques.Add(($"{ReglasInscripcion.Emoji(empresa)} {ReglasInscripcion.TituloOpciones(empresa)}", opcionesAmigo));
         if (amigo.LugarCompra.Length > 0)
             bloques.Add(("📍 Dónde comprarlo", [amigo.LugarCompra]));
+        if (empresa.MontoIntercambio.Length > 0)
+            bloques.Add(($"💰 Monto del {empresa.Articulo}", [empresa.MontoIntercambio]));
 
         static string Enumerar(IReadOnlyList<string> valores, string separador) =>
             valores.Count == 1 ? valores[0] : string.Join(separador, valores.Select((v, i) => $"{i + 1}. {v}"));

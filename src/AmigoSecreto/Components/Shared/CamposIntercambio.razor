@@ -24,6 +24,13 @@
     </div>
 
     <div class="campo">
+        <label for="emp-monto">Monto del intercambio</label>
+        <InputText id="emp-monto" @bind-Value="Form.MontoIntercambio" maxlength="60" placeholder="Ej.: Q100 o entre Q100 y Q150" />
+        <p class="ayuda">Cuánto debe costar el @(string.IsNullOrWhiteSpace(Form.Articulo) ? "regalo" : Form.Articulo). Se muestra en la portada, al inscribirse, con el amigo secreto y en los correos. Puede quedar vacío.</p>
+        <ValidationMessage For="() => Form.MontoIntercambio" class="error-campo" />
+    </div>
+
+    <div class="campo">
         <label class="opcion">
             <InputCheckbox @bind-Value="Form.PedirLugarCompra" />
             <span>Preguntar dónde se puede comprar</span>

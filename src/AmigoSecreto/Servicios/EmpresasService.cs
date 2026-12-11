@@ -147,6 +147,9 @@ public sealed class EmpresaForm : IConfigIntercambio
     [Range(1, ReglasInscripcion.MaximoOpciones, ErrorMessage = "Elige de 1 a 3 opciones.")]
     public int CantidadOpciones { get; set; } = 1;
 
+    [StringLength(60, ErrorMessage = "El monto admite hasta 60 caracteres.")]
+    public string? MontoIntercambio { get; set; }
+
     // Las casillas sin marcar no se envían en el formulario: por eso estos valores empiezan en false
     // y los predeterminados de una empresa nueva están en Nueva().
     public bool PedirLugarCompra { get; set; }
@@ -173,6 +176,7 @@ public sealed class EmpresaForm : IConfigIntercambio
         FechaSorteo = e.FechaSorteo,
         Articulo = e.Articulo,
         CantidadOpciones = e.CantidadOpciones,
+        MontoIntercambio = e.MontoIntercambio,
         PedirLugarCompra = e.PedirLugarCompra,
         ModoCorreo = e.ModoCorreo,
         EnviarCorreoAlSortear = e.EnviarCorreoAlSortear,
@@ -183,6 +187,7 @@ public sealed class EmpresaForm : IConfigIntercambio
     {
         e.Articulo = Texto.Limpiar(Articulo).ToLowerInvariant();
         e.CantidadOpciones = Math.Clamp(CantidadOpciones, 1, ReglasInscripcion.MaximoOpciones);
+        e.MontoIntercambio = Texto.Limpiar(MontoIntercambio);
         e.PedirLugarCompra = PedirLugarCompra;
         e.ModoCorreo = Enum.IsDefined(ModoCorreo) ? ModoCorreo : ModoCorreo.Obligatorio;
         e.EnviarCorreoAlSortear = EnviarCorreoAlSortear;
@@ -194,6 +199,7 @@ public interface IConfigIntercambio
 {
     string? Articulo { get; set; }
     int CantidadOpciones { get; set; }
+    string? MontoIntercambio { get; set; }
     bool PedirLugarCompra { get; set; }
     ModoCorreo ModoCorreo { get; set; }
     bool EnviarCorreoAlSortear { get; set; }
@@ -213,6 +219,9 @@ public sealed class IntercambioForm : IConfigIntercambio
     [Range(1, ReglasInscripcion.MaximoOpciones, ErrorMessage = "Elige de 1 a 3 opciones.")]
     public int CantidadOpciones { get; set; } = 1;
 
+    [StringLength(60, ErrorMessage = "El monto admite hasta 60 caracteres.")]
+    public string? MontoIntercambio { get; set; }
+
     // Igual que en EmpresaForm: las casillas sin marcar no se envían, así que empiezan en false.
     public bool PedirLugarCompra { get; set; }
     public ModoCorreo ModoCorreo { get; set; } = ModoCorreo.Obligatorio;
@@ -223,6 +232,7 @@ public sealed class IntercambioForm : IConfigIntercambio
         FechaSorteo = e.FechaSorteo,
         Articulo = e.Articulo,
         CantidadOpciones = e.CantidadOpciones,
+        MontoIntercambio = e.MontoIntercambio,
         PedirLugarCompra = e.PedirLugarCompra,
         ModoCorreo = e.ModoCorreo,
         EnviarCorreoAlSortear = e.EnviarCorreoAlSortear,
@@ -232,6 +242,7 @@ public sealed class IntercambioForm : IConfigIntercambio
     {
         e.Articulo = Texto.Limpiar(Articulo).ToLowerInvariant();
         e.CantidadOpciones = Math.Clamp(CantidadOpciones, 1, ReglasInscripcion.MaximoOpciones);
+        e.MontoIntercambio = Texto.Limpiar(MontoIntercambio);
         e.PedirLugarCompra = PedirLugarCompra;
         e.ModoCorreo = Enum.IsDefined(ModoCorreo) ? ModoCorreo : ModoCorreo.Obligatorio;
         e.EnviarCorreoAlSortear = EnviarCorreoAlSortear;

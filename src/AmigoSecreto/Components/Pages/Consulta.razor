@@ -131,6 +131,13 @@ else
                             <dd>@vista.Amigo.LugarCompra</dd>
                         </div>
                     }
+                    @if (Emp.MontoIntercambio.Length > 0)
+                    {
+                        <div>
+                            <dt>💰 Monto del @Emp.Articulo</dt>
+                            <dd>@Emp.MontoIntercambio</dd>
+                        </div>
+                    }
                 </dl>
                 <p class="ayuda">🤫 ¡Shhh! Que sea secreto hasta el convivio.</p>
             </div>

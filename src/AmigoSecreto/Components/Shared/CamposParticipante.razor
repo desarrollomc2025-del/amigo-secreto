@@ -23,6 +23,11 @@
     </div>
 }
 
+@if (ReglasInscripcion.TextoMonto(Empresa) is string monto)
+{
+    <div class="aviso aviso-exito">💰 @monto</div>
+}
+
 @if (cantidad == 1)
 {
     <div class="campo">
