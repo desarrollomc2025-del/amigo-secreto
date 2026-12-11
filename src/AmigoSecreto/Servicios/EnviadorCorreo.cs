@@ -151,6 +151,29 @@ public sealed class EnviadorCorreo(OpcionesCorreo opciones, ILogger<EnviadorCorr
         mensaje.Subject = "🎁 ¡Ya tienes a tu amigo secreto!";
 
         static string h(string texto) => WebUtility.HtmlEncode(texto);
+
+        // Bloques con lo que le gustaría recibir (1 a 3 opciones) y, si se pidió, dónde comprarlo.
+        var opcionesAmigo = amigo.Opciones;
+        var bloques = new List<(string Titulo, IReadOnlyList<string> Valores)>();
+        if (opcionesAmigo.Count > 0)
+            bloques.Add(($"{ReglasInscripcion.Emoji(empresa)} {ReglasInscripcion.TituloOpciones(empresa)}", opcionesAmigo));
+        if (amigo.LugarCompra.Length > 0)
+            bloques.Add(("📍 Dónde comprarlo", [amigo.LugarCompra]));
+
+        static string Enumerar(IReadOnlyList<string> valores, string separador) =>
+            valores.Count == 1 ? valores[0] : string.Join(separador, valores.Select((v, i) => $"{i + 1}. {v}"));
+        var datosTexto = string.Join("\n", bloques.Select(b => $"{b.Titulo}: {Enumerar(b.Valores, "  ")}"));
+        var datosHtml = bloques.Count == 0 ? "" :
+            $"""
+            <table role="presentation" style="width:100%;border-collapse:separate;border-spacing:0 8px">
+            {string.Concat(bloques.Select(b => $"""
+                <tr><td style="background:#fff4d6;border:2px solid #f0dca8;border-radius:8px;padding:10px 12px">
+                  <div style="font-size:13px;color:#777;font-weight:bold">{h(b.Titulo)}</div>
+                  <div style="font-size:17px;font-weight:bold">{string.Join("<br>", b.Valores.Count == 1 ? [h(b.Valores[0])] : b.Valores.Select((v, i) => $"{i + 1}. {h(v)}"))}</div></td></tr>
+                """))}
+            </table>
+            """;
+
         mensaje.Body = new BodyBuilder
         {
             TextBody =
@@ -161,8 +184,7 @@ public sealed class EnviadorCorreo(OpcionesCorreo opciones, ILogger<EnviadorCorr
 
                 Tu amigo secreto es: {amigo.NombreCompleto}
 
-                🍰 Postre que le gustaría: {amigo.Postre}
-                📍 Dónde comprarlo: {amigo.LugarCompra}
+                {datosTexto}
 
                 También puedes verlo con tu código en:
                 {urlConsulta}
@@ -178,14 +200,7 @@ public sealed class EnviadorCorreo(OpcionesCorreo opciones, ILogger<EnviadorCorr
                   <p style="text-align:center;margin:18px 0 4px;color:#777;text-transform:uppercase;letter-spacing:2px;font-size:13px">
                     Tu amigo secreto es…</p>
                   <p style="font-size:28px;font-weight:bold;text-align:center;color:#b3202b;margin:0 0 16px">{h(amigo.NombreCompleto)}</p>
-                  <table role="presentation" style="width:100%;border-collapse:separate;border-spacing:0 8px">
-                    <tr><td style="background:#fff4d6;border:2px solid #f0dca8;border-radius:8px;padding:10px 12px">
-                      <div style="font-size:13px;color:#777;font-weight:bold">🍰 Postre que le gustaría</div>
-                      <div style="font-size:17px;font-weight:bold">{h(amigo.Postre)}</div></td></tr>
-                    <tr><td style="background:#fff4d6;border:2px solid #f0dca8;border-radius:8px;padding:10px 12px">
-                      <div style="font-size:13px;color:#777;font-weight:bold">📍 Dónde comprarlo</div>
-                      <div style="font-size:17px;font-weight:bold">{h(amigo.LugarCompra)}</div></td></tr>
-                  </table>
+                  {datosHtml}
                   <p style="text-align:center"><a href="{h(urlConsulta)}" style="background:#b3202b;color:#fff;padding:10px 18px;
                      border-radius:6px;text-decoration:none">Verlo en la página</a></p>
                   <p style="font-size:13px;color:#777;text-align:center">🤫 ¡Shhh! Que sea secreto hasta el convivio.</p>

@@ -59,7 +59,7 @@ else
             <EditForm Model="Form" FormName="editar" OnValidSubmit="GuardarAsync" class="formulario">
                 <DataAnnotationsValidator />
                 <input type="hidden" name="Form.Codigo" value="@p.Codigo" />
-                <CamposParticipante Form="Form!" />
+                <CamposParticipante Form="Form!" Empresa="Emp" />
                 <button type="submit" class="btn btn-primario btn-grande btn-bloque">💾 Guardar cambios</button>
             </EditForm>
 
@@ -110,14 +110,27 @@ else
                 <p class="revelacion-titulo">Tu amigo secreto es…</p>
                 <p class="revelacion-nombre">@vista.Amigo.NombreCompleto</p>
                 <dl class="revelacion-datos">
-                    <div>
-                        <dt>🍰 Postre que le gustaría</dt>
-                        <dd>@vista.Amigo.Postre</dd>
-                    </div>
-                    <div>
-                        <dt>📍 Dónde comprarlo</dt>
-                        <dd>@vista.Amigo.LugarCompra</dd>
-                    </div>
+                    @if (vista.Amigo.Opciones is { Count: > 0 } opciones)
+                    {
+                        <div>
+                            <dt>@ReglasInscripcion.Emoji(Emp) @ReglasInscripcion.TituloOpciones(Emp)</dt>
+                            @if (opciones.Count == 1)
+                            {
+                                <dd>@opciones[0]</dd>
+                            }
+                            else
+                            {
+                                <dd><ol class="lista-opciones">@foreach (var o in opciones) {<li>@o</li>}</ol></dd>
+                            }
+                        </div>
+                    }
+                    @if (vista.Amigo.LugarCompra.Length > 0)
+                    {
+                        <div>
+                            <dt>📍 Dónde comprarlo</dt>
+                            <dd>@vista.Amigo.LugarCompra</dd>
+                        </div>
+                    }
                 </dl>
                 <p class="ayuda">🤫 ¡Shhh! Que sea secreto hasta el convivio.</p>
             </div>
@@ -158,6 +171,7 @@ else
         // Envío del formulario de edición: hay que cargar la inscripción antes del manejador.
         if (Form is not null)
         {
+            Form.Para(Emp!);
             var codigo = CodigoPersonal.Normalizar(Form.Codigo);
             vista = codigo is null ? null : await Servicio.ConsultarAsync(Emp!.Id, codigo);
             if (vista is null) error = "Tu sesión no es válida. Vuelve a ingresar tu código.";
@@ -178,7 +192,7 @@ else
         if (vista is null)
             error = "No encontramos una inscripción con ese código. Revisa que esté bien escrito.";
         else
-            Form = ParticipanteForm.Desde(vista.Participante);
+            Form = ParticipanteForm.Desde(vista.Participante, Emp);
     }
 
     private async Task GuardarAsync()
@@ -194,7 +208,7 @@ else
         else if (vista is not null)
         {
             exito = "¡Listo! Guardamos tus cambios.";
-            Form = ParticipanteForm.Desde(vista.Participante);
+            Form = ParticipanteForm.Desde(vista.Participante, Emp);
         }
     }
 }

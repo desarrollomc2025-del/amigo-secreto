@@ -46,6 +46,7 @@ public sealed class EmpresasService(AppDbContext db, InicializadorBaseDatos inic
             Predeterminada = esPrimera, // la primera queda en la página principal
             FechaCreacionUtc = DateTime.UtcNow,
         };
+        form.CopiarIntercambio(empresa);
         db.Empresas.Add(empresa);
         try
         {
@@ -59,7 +60,7 @@ public sealed class EmpresasService(AppDbContext db, InicializadorBaseDatos inic
         return Resultado.Exito(slug);
     }
 
-    /// <summary>Actualiza nombre, subtítulo y fecha; la clave solo si se escribió una nueva. La dirección no cambia.</summary>
+    /// <summary>Actualiza nombre, subtítulo, fecha y cómo es el intercambio; la clave solo si se escribió una nueva. La dirección no cambia.</summary>
     public async Task<Resultado> ActualizarAsync(int id, EmpresaForm form)
     {
         await inicializador.EsperarAsync();
@@ -71,6 +72,7 @@ public sealed class EmpresasService(AppDbContext db, InicializadorBaseDatos inic
         empresa.Nombre = Texto.Limpiar(form.Nombre);
         empresa.Subtitulo = Texto.Limpiar(form.Subtitulo);
         empresa.FechaSorteo = Texto.Limpiar(form.FechaSorteo);
+        form.CopiarIntercambio(empresa);
         if (!string.IsNullOrEmpty(form.Clave))
             empresa.ClaveHash = HashClave.Crear(form.Clave);
         await db.SaveChangesAsync();
@@ -112,9 +114,9 @@ public sealed class EmpresaForm
     [StringLength(Servicios.Slug.LongitudMaxima, ErrorMessage = MensajeSlug)]
     public string? Slug { get; set; }
 
-    [Required(ErrorMessage = "Escribe el subtítulo, p. ej. «Intercambio de postres».")]
+    [Required(ErrorMessage = "Escribe el subtítulo, p. ej. «Intercambio de regalos».")]
     [StringLength(100, ErrorMessage = "El subtítulo admite hasta 100 caracteres.")]
-    public string? Subtitulo { get; set; } = "Intercambio de postres";
+    public string? Subtitulo { get; set; }
 
     [StringLength(150, ErrorMessage = "La fecha admite hasta 150 caracteres.")]
     public string? FechaSorteo { get; set; }
@@ -123,11 +125,53 @@ public sealed class EmpresaForm
     [StringLength(200, ErrorMessage = "La clave admite hasta 200 caracteres.")]
     public string? Clave { get; set; }
 
+    // ---------- Cómo es el intercambio ----------
+
+    [Required(ErrorMessage = "Escribe qué se intercambia, p. ej. «regalo» o «postre».")]
+    [StringLength(40, MinimumLength = 2, ErrorMessage = "Lo que se intercambia debe tener entre 2 y 40 caracteres.")]
+    public string? Articulo { get; set; }
+
+    [Range(1, ReglasInscripcion.MaximoOpciones, ErrorMessage = "Elige de 1 a 3 opciones.")]
+    public int CantidadOpciones { get; set; } = 1;
+
+    // Las casillas sin marcar no se envían en el formulario: por eso estos valores empiezan en false
+    // y los predeterminados de una empresa nueva están en Nueva().
+    public bool PedirLugarCompra { get; set; }
+
+    public ModoCorreo ModoCorreo { get; set; } = ModoCorreo.Obligatorio;
+
+    public bool EnviarCorreoAlSortear { get; set; }
+
+    /// <summary>Valores iniciales al crear una empresa: intercambio de regalos con 3 opciones.</summary>
+    public static EmpresaForm Nueva() => new()
+    {
+        Subtitulo = "Intercambio de regalos",
+        Articulo = "regalo",
+        CantidadOpciones = 3,
+        ModoCorreo = ModoCorreo.Obligatorio,
+        EnviarCorreoAlSortear = true,
+    };
+
     public static EmpresaForm Desde(Empresa e) => new()
     {
         Nombre = e.Nombre,
         Slug = e.Slug,
         Subtitulo = e.Subtitulo,
         FechaSorteo = e.FechaSorteo,
+        Articulo = e.Articulo,
+        CantidadOpciones = e.CantidadOpciones,
+        PedirLugarCompra = e.PedirLugarCompra,
+        ModoCorreo = e.ModoCorreo,
+        EnviarCorreoAlSortear = e.EnviarCorreoAlSortear,
     };
+
+    /// <summary>Copia a la empresa la configuración del intercambio.</summary>
+    public void CopiarIntercambio(Empresa e)
+    {
+        e.Articulo = Texto.Limpiar(Articulo).ToLowerInvariant();
+        e.CantidadOpciones = Math.Clamp(CantidadOpciones, 1, ReglasInscripcion.MaximoOpciones);
+        e.PedirLugarCompra = PedirLugarCompra;
+        e.ModoCorreo = Enum.IsDefined(ModoCorreo) ? ModoCorreo : ModoCorreo.Obligatorio;
+        e.EnviarCorreoAlSortear = EnviarCorreoAlSortear;
+    }
 }

@@ -69,6 +69,15 @@ public sealed class InicializadorBaseDatos(IServiceScopeFactory scopeFactory, IL
         """,
         // El estado del sorteo ahora vive en cada empresa.
         "IF OBJECT_ID(N'EstadoSorteo') IS NOT NULL AND EXISTS (SELECT 1 FROM Empresas) DROP TABLE EstadoSorteo;",
+
+        // v4: cómo es el intercambio de cada empresa. Las existentes siguen igual: un postre, con lugar de compra y correo obligatorio.
+        "IF COL_LENGTH('Empresas', 'Articulo') IS NULL ALTER TABLE Empresas ADD Articulo nvarchar(40) NOT NULL CONSTRAINT DF_Empresas_Articulo DEFAULT N'postre';",
+        "IF COL_LENGTH('Empresas', 'CantidadOpciones') IS NULL ALTER TABLE Empresas ADD CantidadOpciones int NOT NULL CONSTRAINT DF_Empresas_CantidadOpciones DEFAULT 1;",
+        "IF COL_LENGTH('Empresas', 'PedirLugarCompra') IS NULL ALTER TABLE Empresas ADD PedirLugarCompra bit NOT NULL CONSTRAINT DF_Empresas_PedirLugarCompra DEFAULT 1;",
+        "IF COL_LENGTH('Empresas', 'ModoCorreo') IS NULL ALTER TABLE Empresas ADD ModoCorreo int NOT NULL CONSTRAINT DF_Empresas_ModoCorreo DEFAULT 0;",
+        "IF COL_LENGTH('Empresas', 'EnviarCorreoAlSortear') IS NULL ALTER TABLE Empresas ADD EnviarCorreoAlSortear bit NOT NULL CONSTRAINT DF_Empresas_EnviarCorreoAlSortear DEFAULT 1;",
+        "IF COL_LENGTH('Participantes', 'Opcion2') IS NULL ALTER TABLE Participantes ADD Opcion2 nvarchar(150) NOT NULL CONSTRAINT DF_Participantes_Opcion2 DEFAULT N'';",
+        "IF COL_LENGTH('Participantes', 'Opcion3') IS NULL ALTER TABLE Participantes ADD Opcion3 nvarchar(150) NOT NULL CONSTRAINT DF_Participantes_Opcion3 DEFAULT N'';",
     ];
     private readonly TaskCompletionSource listo = new(TaskCreationOptions.RunContinuationsAsynchronously);
 

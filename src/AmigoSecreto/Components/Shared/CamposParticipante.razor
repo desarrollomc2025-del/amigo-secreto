@@ -1,7 +1,8 @@
 @* El parámetro se llama "Form" a propósito: los nombres de los campos HTML salen de la expresión
-   (Form.NombreCompleto, ...) y deben coincidir con la propiedad [SupplyParameterFromForm] "Form" de la página. *@
+   (Form.NombreCompleto, ...) y deben coincidir con la propiedad [SupplyParameterFromForm] "Form" de la página.
+   Qué campos se muestran depende de cómo configuró la empresa su intercambio. *@
 
-<p class="ayuda nota-obligatorios"><span class="obligatorio">*</span> Todos los campos son obligatorios.</p>
+<p class="ayuda nota-obligatorios"><span class="obligatorio">*</span> Campos obligatorios.</p>
 
 <div class="campo">
     <label for="nombre">Nombre completo <span class="obligatorio" aria-hidden="true">*</span></label>
@@ -10,27 +11,65 @@
     <ValidationMessage For="() => Form.NombreCompleto" class="error-campo" />
 </div>
 
-<div class="campo">
-    <label for="correo">Correo electrónico <span class="obligatorio" aria-hidden="true">*</span></label>
-    <InputText id="correo" type="email" @bind-Value="Form.Correo" autocomplete="email" inputmode="email"
-               required maxlength="254" spellcheck="false" placeholder="Ej.: maria.lopez@gmail.com" />
-    <p class="ayuda">Te enviaremos ahí tu código personal.</p>
-    <ValidationMessage For="() => Form.Correo" class="error-campo" />
-</div>
+@if (Empresa.PideCorreo)
+{
+    var obligatorio = Empresa.ModoCorreo == ModoCorreo.Obligatorio;
+    <div class="campo">
+        <label for="correo">Correo electrónico @if (obligatorio) {<span class="obligatorio" aria-hidden="true">*</span>} else {<span class="ayuda">(opcional)</span>}</label>
+        <InputText id="correo" type="email" @bind-Value="Form.Correo" autocomplete="email" inputmode="email"
+                   required="@obligatorio" maxlength="254" spellcheck="false" placeholder="Ej.: maria.lopez@gmail.com" />
+        <p class="ayuda">Te enviaremos ahí tu código personal@(Empresa.EnviaCorreoAlSortear ? " y, después del sorteo, tu amigo secreto" : "").</p>
+        <ValidationMessage For="() => Form.Correo" class="error-campo" />
+    </div>
+}
 
-<div class="campo">
-    <label for="postre">¿Qué postre te gustaría recibir? <span class="obligatorio" aria-hidden="true">*</span></label>
-    <InputText id="postre" @bind-Value="Form.Postre" autocomplete="off"
-               required minlength="2" maxlength="150" placeholder="Ej.: Pie de limón" />
-    <ValidationMessage For="() => Form.Postre" class="error-campo" />
-</div>
+@if (cantidad == 1)
+{
+    <div class="campo">
+        <label for="opcion1">¿Qué @Empresa.Articulo te gustaría recibir? <span class="obligatorio" aria-hidden="true">*</span></label>
+        <InputText id="opcion1" @bind-Value="Form.Opcion1" autocomplete="off"
+                   required minlength="2" maxlength="150" placeholder="@Ejemplos[0]" />
+        <ValidationMessage For="() => Form.Opcion1" class="error-campo" />
+    </div>
+}
+else
+{
+    <fieldset class="campo">
+        <legend>¿Qué @Empresa.Articulo te gustaría recibir? Escribe @cantidad opciones <span class="obligatorio" aria-hidden="true">*</span></legend>
+        <div class="campo-opcion">
+            <span class="numero-opcion" aria-hidden="true">1.</span>
+            <InputText id="opcion1" @bind-Value="Form.Opcion1" autocomplete="off" aria-label="Opción 1"
+                       required minlength="2" maxlength="150" placeholder="@Ejemplos[0]" />
+        </div>
+        <ValidationMessage For="() => Form.Opcion1" class="error-campo" />
+        <div class="campo-opcion">
+            <span class="numero-opcion" aria-hidden="true">2.</span>
+            <InputText id="opcion2" @bind-Value="Form.Opcion2" autocomplete="off" aria-label="Opción 2"
+                       required minlength="2" maxlength="150" placeholder="@Ejemplos[1]" />
+        </div>
+        <ValidationMessage For="() => Form.Opcion2" class="error-campo" />
+        @if (cantidad >= 3)
+        {
+            <div class="campo-opcion">
+                <span class="numero-opcion" aria-hidden="true">3.</span>
+                <InputText id="opcion3" @bind-Value="Form.Opcion3" autocomplete="off" aria-label="Opción 3"
+                           required minlength="2" maxlength="150" placeholder="@Ejemplos[2]" />
+            </div>
+            <ValidationMessage For="() => Form.Opcion3" class="error-campo" />
+        }
+        <p class="ayuda">Quien te regale elegirá una de ellas.</p>
+    </fieldset>
+}
 
-<div class="campo">
-    <label for="lugar">¿Dónde se puede comprar? <span class="obligatorio" aria-hidden="true">*</span></label>
-    <InputText id="lugar" @bind-Value="Form.LugarCompra" autocomplete="off"
-               required minlength="2" maxlength="150" placeholder="Ej.: Pastelería La Esperanza, zona 10" />
-    <ValidationMessage For="() => Form.LugarCompra" class="error-campo" />
-</div>
+@if (Empresa.PedirLugarCompra)
+{
+    <div class="campo">
+        <label for="lugar">¿Dónde se @(cantidad == 1 ? "puede" : "pueden") comprar? <span class="obligatorio" aria-hidden="true">*</span></label>
+        <InputText id="lugar" @bind-Value="Form.LugarCompra" autocomplete="off"
+                   required minlength="2" maxlength="150" placeholder="Ej.: Pastelería La Esperanza, zona 10" />
+        <ValidationMessage For="() => Form.LugarCompra" class="error-campo" />
+    </div>
+}
 
 <fieldset class="campo">
     <legend>¿Asistirás al convivio? <span class="obligatorio" aria-hidden="true">*</span></legend>
@@ -53,4 +92,13 @@
 @code {
     [Parameter, EditorRequired]
     public ParticipanteForm Form { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public Empresa Empresa { get; set; } = default!;
+
+    private int cantidad => ReglasInscripcion.Opciones(Empresa);
+
+    private string[] Ejemplos => ReglasInscripcion.Emoji(Empresa) == "🍰"
+        ? ["Ej.: Pie de limón", "Ej.: Cheesecake de fresa", "Ej.: Brownies"]
+        : ["Ej.: Una taza térmica", "Ej.: Un libro de cocina", "Ej.: Audífonos inalámbricos"];
 }

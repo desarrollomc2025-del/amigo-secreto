@@ -28,6 +28,14 @@
     {
         <div class="aviso aviso-exito" role="status">@MensajeRedireccion</div>
     }
+    @if (MensajeCorreo.Exito is not null)
+    {
+        <div class="aviso aviso-exito" role="status">@MensajeCorreo.Exito</div>
+    }
+    @if (MensajeCorreo.Error is not null)
+    {
+        <div class="aviso aviso-advertencia" role="alert">@MensajeCorreo.Error</div>
+    }
     @if (exito is not null)
     {
         <div class="aviso aviso-exito" role="status">@exito</div>
@@ -68,19 +76,22 @@
             @if (!resumen.Empresa.SorteoRealizado)
             {
                 <button type="submit" form="frm-acciones" name="Accion" value="sortear" class="btn btn-primario btn-grande"
-                        data-confirm="¿Realizar el sorteo con las @resumen.Asistentes personas que asistirán? Se cerrarán las inscripciones.">
+                        data-confirm="¿Realizar el sorteo con las @resumen.Asistentes personas que asistirán? Se cerrarán las inscripciones.@(Emp.EnviaCorreoAlSortear ? " A cada uno le llegará su amigo secreto por correo." : "")">
                     🎲 Realizar sorteo
                 </button>
             }
             else
             {
                 <a href="@Ruta("gestion/parejas")" class="btn btn-primario">🔒 Ver parejas</a>
-                <button type="submit" form="frm-acciones" name="Accion" value="enviar-correos" class="btn btn-secundario"
-                        data-confirm="¿Enviar por correo a cada participante el nombre de su amigo secreto, el postre y dónde comprarlo? Si ya lo enviaste antes, lo recibirán otra vez.">
-                    📧 Enviar amigo secreto por correo
-                </button>
+                @if (Emp.PideCorreo)
+                {
+                    <button type="submit" form="frm-acciones" name="Accion" value="enviar-correos" class="btn btn-secundario"
+                            data-confirm="¿Enviar por correo a cada participante el nombre de su amigo secreto y lo que le gustaría recibir? Si ya lo enviaste antes, lo recibirán otra vez.">
+                        📧 @(Emp.EnviaCorreoAlSortear ? "Reenviar" : "Enviar") amigo secreto por correo
+                    </button>
+                }
                 <button type="submit" form="frm-acciones" name="Accion" value="rehacer" class="btn btn-secundario"
-                        data-confirm="¿Rehacer el sorteo? Se generará una asignación nueva y la anterior se perderá. Quienes ya vieron a su amigo secreto verán uno distinto.">
+                        data-confirm="¿Rehacer el sorteo? Se generará una asignación nueva y la anterior se perderá. Quienes ya vieron a su amigo secreto verán uno distinto.@(Emp.EnviaCorreoAlSortear ? " Se enviará el nuevo resultado por correo." : "")">
                     🔁 Rehacer sorteo
                 </button>
                 <button type="submit" form="frm-acciones" name="Accion" value="reiniciar" class="btn btn-peligro"
@@ -121,8 +132,10 @@
                     <li>
                         <div class="participante-info">
                             <strong>@p.NombreCompleto</strong>
-                            <small>@(p.Correo ?? "sin correo")</small>
-                            <span class="etiqueta @(p.Asistira ? "etiqueta-si" : "etiqueta-no")">@(p.Asistira ? "Asistirá" : "No asistirá")</span>
+                            @if (Emp.PideCorreo)
+                            {
+                                <small>@(p.Correo ?? "sin correo")</small>
+                            }                            <span class="etiqueta @(p.Asistira ? "etiqueta-si" : "etiqueta-no")">@(p.Asistira ? "Asistirá" : "No asistirá")</span>
                             <small>Inscrito el @HoraGuatemala.Formatear(p.FechaInscripcionUtc)</small>
                         </div>
                         <div class="participante-acciones">
@@ -178,6 +191,22 @@
         }
         : null;
 
+    [SupplyParameterFromQuery(Name = "enviados")]
+    private int? Enviados { get; set; }
+
+    [SupplyParameterFromQuery(Name = "fallidos")]
+    private int? Fallidos { get; set; }
+
+    [SupplyParameterFromQuery(Name = "sincorreo")]
+    private int? SinCorreo { get; set; }
+
+    /// <summary>Resultado del envío automático por correo después de sortear (viene en la URL de la redirección).</summary>
+    private (string? Exito, string? Error) MensajeCorreo => !HttpMethods.IsGet(HttpContext.Request.Method) || Enviados is null ? default
+        : Enviados < 0 ? (null, "No se enviaron correos: el envío no está configurado en el servidor. Cada quien puede ver su amigo secreto con su código.")
+        : ($"📧 Se envió el amigo secreto por correo a {Enviados} participantes."
+               + (SinCorreo > 0 ? $" {SinCorreo} no dejaron correo: lo ven con su código." : ""),
+           Fallidos > 0 ? $"No se pudo enviar a {Fallidos} participantes. Usa «Reenviar amigo secreto por correo» para intentarlo de nuevo." : null);
+
     protected override async Task OnInitializedAsync()
     {
         if (await CargarGestionAsync("gestion"))
@@ -195,10 +224,10 @@
                 Navegacion.NavigateTo(Ruta("gestion/acceso"));
                 return;
             case "sortear":
-                await AplicarAsync(Servicio.SortearAsync(Emp!.Id, rehacer: false), "sorteado");
+                await SortearAsync(rehacer: false);
                 return;
             case "rehacer":
-                await AplicarAsync(Servicio.SortearAsync(Emp!.Id, rehacer: true), "rehecho");
+                await SortearAsync(rehacer: true);
                 return;
             case "reiniciar":
                 await AplicarAsync(Servicio.ReiniciarAsync(Emp!.Id), "reiniciado");
@@ -237,6 +266,29 @@
             exito += $" Sin correo registrado ({r.SinCorreo.Count}): {string.Join(", ", r.SinCorreo)}. Pueden verlo con su código.";
         if (r.Fallidos.Count > 0)
             error = $"No se pudo enviar a ({r.Fallidos.Count}): {string.Join(", ", r.Fallidos)}. Puedes intentarlo de nuevo.";
+    }
+
+    /// <summary>Sortea y, si la empresa lo tiene configurado, envía a cada uno su amigo secreto por correo.</summary>
+    private async Task SortearAsync(bool rehacer)
+    {
+        var resultado = await Servicio.SortearAsync(Emp!.Id, rehacer);
+        if (!resultado.Ok)
+        {
+            error = resultado.Error;
+            return;
+        }
+
+        var destino = $"{Ruta("gestion")}?m={(rehacer ? "rehecho" : "sorteado")}";
+        if (Emp.EnviaCorreoAlSortear)
+        {
+            var parejas = await Servicio.ParejasAsync(Emp.Id);
+            // Sin el token de la petición: el sorteo ya quedó hecho y el envío debe terminar aunque se cierre la página.
+            var envio = await Enviador.EnviarAmigosSecretosAsync(Emp, parejas, Navegacion.ToAbsoluteUri(Ruta("consulta")).ToString());
+            destino += envio.Configurado
+                ? $"&enviados={envio.Enviados}&fallidos={envio.Fallidos.Count}&sincorreo={envio.SinCorreo.Count}"
+                : "&enviados=-1";
+        }
+        Navegacion.NavigateTo(destino);
     }
 
     private async Task AplicarAsync(Task<Resultado> operacion, string mensaje)

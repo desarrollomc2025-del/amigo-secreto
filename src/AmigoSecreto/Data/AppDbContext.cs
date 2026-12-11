@@ -19,6 +19,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(x => x.Subtitulo).HasMaxLength(100);
             e.Property(x => x.FechaSorteo).HasMaxLength(150);
             e.Property(x => x.ClaveHash).HasMaxLength(200).IsUnicode(false);
+            e.Property(x => x.Articulo).HasMaxLength(40);
             e.HasIndex(x => x.Slug).IsUnique();
         });
 
@@ -27,7 +28,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.ToTable("Participantes");
             e.Property(p => p.NombreCompleto).HasMaxLength(100);
             e.Property(p => p.NombreNormalizado).HasMaxLength(100);
-            e.Property(p => p.Postre).HasMaxLength(150);
+            e.Property(p => p.Opcion1).HasColumnName("Postre").HasMaxLength(150);
+            e.Property(p => p.Opcion2).HasMaxLength(150);
+            e.Property(p => p.Opcion3).HasMaxLength(150);
             e.Property(p => p.LugarCompra).HasMaxLength(150);
             e.Property(p => p.Correo).HasMaxLength(Servicios.Correo.LongitudMaxima);
             e.Property(p => p.Codigo).HasMaxLength(6).IsFixedLength().IsUnicode(false);

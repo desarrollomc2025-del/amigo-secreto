@@ -53,9 +53,15 @@
                             <tr>
                                 <th scope="col">#</th>
                                 <th scope="col">Nombre</th>
-                                <th scope="col">Postre</th>
-                                <th scope="col">Lugar de compra</th>
-                                <th scope="col">Correo</th>
+                                <th scope="col">@(ReglasInscripcion.Opciones(Emp) == 1 ? ReglasInscripcion.Mayuscula(Emp.Articulo) : $"Opciones de {Emp.Articulo}")</th>
+                                @if (Emp.PedirLugarCompra)
+                                {
+                                    <th scope="col">Lugar de compra</th>
+                                }
+                                @if (Emp.PideCorreo)
+                                {
+                                    <th scope="col">Correo</th>
+                                }
                                 <th scope="col">Inscrito</th>
                             </tr>
                         </thead>
@@ -66,9 +72,15 @@
                                 <tr>
                                     <td>@(i + 1)</td>
                                     <td><strong>@p.NombreCompleto</strong></td>
-                                    <td>@p.Postre</td>
-                                    <td>@p.LugarCompra</td>
-                                    <td>@(p.Correo ?? "—")</td>
+                                    <td>@string.Join(" / ", p.Opciones)</td>
+                                    @if (Emp.PedirLugarCompra)
+                                    {
+                                        <td>@(p.LugarCompra.Length > 0 ? p.LugarCompra : "—")</td>
+                                    }
+                                    @if (Emp.PideCorreo)
+                                    {
+                                        <td>@(p.Correo ?? "—")</td>
+                                    }
                                     <td>@HoraGuatemala.Formatear(p.FechaInscripcionUtc)</td>
                                 </tr>
                             }

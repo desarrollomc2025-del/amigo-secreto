@@ -4,7 +4,7 @@ Aplicación web (amigo secreto) para organizar el intercambio de postres del con
 
 - **Participantes** (sin cuenta): se inscriben (nombre, correo, postre, lugar de compra y asistencia; todo obligatorio), reciben un código personal de 6 caracteres en pantalla y por correo, pueden editar su inscripción hasta el sorteo y después abren un regalo animado que revela a su amigo secreto.
 - **Organizador** (`/<empresa>/gestion`, con la clave de su empresa o `ADMIN_KEY`): ve totales y la lista de inscritos, realiza/rehace/reinicia el sorteo, elimina inscripciones, recupera códigos perdidos y puede **limpiar todo** (borrar inscripciones y sorteo) para empezar de nuevo. **Nunca** ve las asignaciones.
-- **Varias empresas** (`/admin`, solo con `ADMIN_KEY`): cada empresa tiene su dirección (`/<empresa>`), sus inscritos, su sorteo y su clave de organizador; ninguna ve los datos de otra. Las direcciones sin empresa (`/`, `/inscripcion`, `/consulta`, `/gestion`) usan la empresa marcada como principal.
+- **Varias empresas** (`/admin`, solo con `ADMIN_KEY`): cada empresa tiene su dirección (`/<empresa>`), sus inscritos, su sorteo y su clave de organizador; ninguna ve los datos de otra. Cada una configura **cómo es su intercambio**: qué se intercambia (regalo, postre…), cuántas opciones escribe cada participante (1–3), si se pregunta dónde comprarlo, si el correo es obligatorio, opcional o no se pide, y si al sortear se envía a cada uno su amigo secreto por correo. Las direcciones sin empresa (`/`, `/inscripcion`, `/consulta`, `/gestion`) usan la empresa marcada como principal.
 
 📖 **[Manual de usuario](docs/MANUAL-USUARIO.md)** ([PDF](docs/MANUAL-USUARIO.pdf)) para participantes y organizador.
 
@@ -155,7 +155,7 @@ docker compose start app
 
 ### Migración de bases anteriores
 
-La app usa `EnsureCreated` y aplica al iniciar pasos SQL idempotentes (`InicializadorBaseDatos.Migraciones`). Al pasar a varias empresas, los inscritos y el sorteo existentes quedan en la empresa `red-cmr` (principal) y se elimina la tabla `EstadoSorteo`.
+La app usa `EnsureCreated` y aplica al iniciar pasos SQL idempotentes (`InicializadorBaseDatos.Migraciones`). Al pasar a varias empresas, los inscritos y el sorteo existentes quedan en la empresa `red-cmr` (principal) y se elimina la tabla `EstadoSorteo`. Al agregar la configuración del intercambio, las empresas existentes quedan como antes (un postre, con lugar de compra y correo obligatorio); la columna `Postre` guarda la primera opción y se agregan `Opcion2` y `Opcion3`.
 
 ## Integración continua
 

@@ -20,11 +20,11 @@ else
     <PageTitle>@Emp.Nombre · @Emp.Subtitulo</PageTitle>
 
     <section class="tarjeta portada">
-        <div class="portada-adorno" aria-hidden="true">🎄🍰🎁</div>
+        <div class="portada-adorno" aria-hidden="true">🎄@(ReglasInscripcion.Emoji(Emp) == "🍰" ? "🍰" : "✨")🎁</div>
         <h1>¡@Emp.Subtitulo!</h1>
         <p class="lead">
-            Inscríbete, elige el postre que te gustaría recibir y, cuando se haga el sorteo,
-            descubre a quién le darás tu postre.
+            Inscríbete, escribe @ReglasInscripcion.QueEscribe(Emp) y, cuando se haga el sorteo,
+            descubre a quién le darás tu @Emp.Articulo.
         </p>
 
         @if (Emp.SorteoRealizado)
@@ -50,7 +50,7 @@ else
     <section class="tarjeta pasos">
         <h2>¿Cómo funciona?</h2>
         <ol>
-            <li><strong>Inscríbete</strong> con tu nombre, el postre que quieres y dónde se compra.</li>
+            <li><strong>Inscríbete</strong> con tu nombre y escribe @ReglasInscripcion.QueEscribe(Emp)@(Emp.PedirLugarCompra ? " y dónde se compra" : "").</li>
             <li><strong>Guarda tu código</strong> de 6 caracteres. Con él puedes editar tu inscripción.</li>
             <li><strong>Espera el sorteo</strong>@(Emp.FechaSorteo.Length > 0 ? " " + Emp.FechaSorteo.TrimEnd('.') : ""). Al cerrarse las inscripciones, el organizador lo realiza.</li>
             <li><strong>Abre tu regalo</strong> con tu código y descubre a quién le regalarás. 🤫</li>

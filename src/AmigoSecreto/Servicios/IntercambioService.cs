@@ -45,8 +45,11 @@ public sealed class IntercambioService(AppDbContext db, InicializadorBaseDatos i
         {
             return await EnTransaccionAsync(async () =>
             {
-                if (await EmpresaAsync(empresaId) is { SorteoRealizado: true })
+                var empresa = await EmpresaAsync(empresaId);
+                if (empresa.SorteoRealizado)
                     return Resultado.Falla("Las inscripciones están cerradas porque el sorteo ya se realizó.");
+                if (ReglasInscripcion.Validar(empresa, form).FirstOrDefault() is { } invalido)
+                    return Resultado.Falla(invalido.ErrorMessage!);
 
                 if (await db.Participantes.AnyAsync(p => p.EmpresaId == empresaId && p.NombreNormalizado == normalizado))
                     return Resultado.Falla(NombreDuplicado);
@@ -55,18 +58,17 @@ public sealed class IntercambioService(AppDbContext db, InicializadorBaseDatos i
                 do codigo = CodigoPersonal.Generar();
                 while (await db.Participantes.AnyAsync(p => p.Codigo == codigo));
 
-                db.Participantes.Add(new Participante
+                var nuevo = new Participante
                 {
                     EmpresaId = empresaId,
                     NombreCompleto = nombre,
                     NombreNormalizado = normalizado,
-                    Postre = Texto.Limpiar(form.Postre),
-                    LugarCompra = Texto.Limpiar(form.LugarCompra),
-                    Asistira = form.Asistira == true,
-                    Correo = Correo.Normalizar(form.Correo),
+                    Opcion1 = "",
                     Codigo = codigo,
                     FechaInscripcionUtc = DateTime.UtcNow,
-                });
+                };
+                ReglasInscripcion.Copiar(empresa, form, nuevo);
+                db.Participantes.Add(nuevo);
                 await db.SaveChangesAsync();
                 return Resultado.Exito(codigo);
             });
@@ -106,8 +108,11 @@ public sealed class IntercambioService(AppDbContext db, InicializadorBaseDatos i
         {
             return await EnTransaccionAsync(async () =>
             {
-                if (await EmpresaAsync(empresaId) is { SorteoRealizado: true })
+                var empresa = await EmpresaAsync(empresaId);
+                if (empresa.SorteoRealizado)
                     return Resultado.Falla("El sorteo ya se realizó; tu inscripción ya no se puede modificar.");
+                if (ReglasInscripcion.Validar(empresa, form).FirstOrDefault() is { } invalido)
+                    return Resultado.Falla(invalido.ErrorMessage!);
 
                 var p = await db.Participantes.SingleOrDefaultAsync(x => x.EmpresaId == empresaId && x.Codigo == codigo);
                 if (p is null)
@@ -118,10 +123,7 @@ public sealed class IntercambioService(AppDbContext db, InicializadorBaseDatos i
 
                 p.NombreCompleto = nombre;
                 p.NombreNormalizado = normalizado;
-                p.Postre = Texto.Limpiar(form.Postre);
-                p.LugarCompra = Texto.Limpiar(form.LugarCompra);
-                p.Asistira = form.Asistira == true;
-                p.Correo = Correo.Normalizar(form.Correo);
+                ReglasInscripcion.Copiar(empresa, form, p);
                 p.FechaActualizacionUtc = DateTime.UtcNow;
                 await db.SaveChangesAsync();
                 return Resultado.Exito(codigo);

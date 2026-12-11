@@ -21,15 +21,19 @@
         {
             <div class="aviso aviso-exito" role="status">📧 También te lo enviamos a <strong>@correoDestino</strong>. Si no lo ves, revisa la carpeta de spam.</div>
         }
-        else
+        else if (correoDestino is not null)
         {
             <div class="aviso aviso-advertencia" role="status">No pudimos enviarte el código por correo. Anótalo o tómale una captura de pantalla.</div>
+        }
+        else
+        {
+            <div class="aviso aviso-advertencia" role="status">📝 Anota tu código o tómale una captura de pantalla: lo necesitarás después del sorteo.</div>
         }
         @if (Emp.FechaSorteo.Length > 0)
         {
             <p>📅 El sorteo del amigo secreto se hará <strong>@Emp.FechaSorteo</strong></p>
         }
-        <p>Después del sorteo, entra con tu código para descubrir a quién le darás tu postre.</p>
+        <p>Después del sorteo, entra con tu código para descubrir a quién le darás tu @Emp.Articulo.</p>
         <p class="ayuda">Lo guardamos también en este navegador para rellenarlo automáticamente.</p>
         <div class="acciones">
             <a class="btn btn-secundario" href="@Ruta("consulta")">Ver o editar mi inscripción</a>
@@ -60,7 +64,7 @@ else
 
         <EditForm Model="Form" FormName="inscripcion" OnValidSubmit="InscribirAsync" class="formulario">
             <DataAnnotationsValidator />
-            <CamposParticipante Form="Form" />
+            <CamposParticipante Form="Form" Empresa="Emp" />
             <button type="submit" class="btn btn-primario btn-grande btn-bloque">🎁 Inscribirme</button>
         </EditForm>
     </section>
@@ -78,7 +82,8 @@ else
     protected override async Task OnInitializedAsync()
     {
         Form ??= new ParticipanteForm();
-        await CargarEmpresaAsync();
+        if (await CargarEmpresaAsync())
+            Form.Para(Emp!); // las reglas de validación dependen de la empresa
     }
 
     private async Task InscribirAsync()
@@ -92,8 +97,9 @@ else
         }
 
         codigoGenerado = resultado.Codigo;
-        correoDestino = Correo.Normalizar(Form!.Correo);
-        correoEnviado = await EnviadorCorreo.EnviarCodigoAsync(Emp,
-            correoDestino, Texto.Limpiar(Form.NombreCompleto), codigoGenerado!, Navegacion.ToAbsoluteUri(Ruta("consulta")).ToString());
+        correoDestino = Emp.PideCorreo && !string.IsNullOrWhiteSpace(Form!.Correo) ? Correo.Normalizar(Form.Correo) : null;
+        if (correoDestino is not null)
+            correoEnviado = await EnviadorCorreo.EnviarCodigoAsync(Emp,
+                correoDestino, Texto.Limpiar(Form!.NombreCompleto), codigoGenerado!, Navegacion.ToAbsoluteUri(Ruta("consulta")).ToString());
     }
 }

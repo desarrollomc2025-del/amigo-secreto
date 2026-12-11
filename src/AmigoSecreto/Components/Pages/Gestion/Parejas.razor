@@ -44,7 +44,7 @@
                         <span class="pareja-flecha" aria-label="le regala a">🎁 →</span>
                         <span class="pareja-recibe">
                             <strong>@p.Recibe.NombreCompleto</strong>
-                            <small>Postre: @p.Recibe.Postre · @p.Recibe.LugarCompra</small>
+                            <small>@ReglasInscripcion.Mayuscula(Emp.Articulo): @string.Join(" / ", p.Recibe.Opciones)@(p.Recibe.LugarCompra.Length > 0 ? " · " + p.Recibe.LugarCompra : "")</small>
                         </span>
                     </li>
                 }

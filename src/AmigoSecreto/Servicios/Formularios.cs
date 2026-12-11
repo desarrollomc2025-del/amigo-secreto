@@ -3,21 +3,28 @@ using AmigoSecreto.Data;
 
 namespace AmigoSecreto.Servicios;
 
-public sealed class ParticipanteForm
+/// <summary>
+/// Inscripción de un participante. Qué campos son obligatorios depende de la empresa
+/// (<see cref="ReglasInscripcion"/>): la página llama a <see cref="Para"/> antes de validar.
+/// </summary>
+public sealed class ParticipanteForm : IValidatableObject
 {
     [Required(ErrorMessage = "Escribe tu nombre completo.")]
     [StringLength(100, MinimumLength = 3, ErrorMessage = "El nombre debe tener entre 3 y 100 caracteres.")]
     public string? NombreCompleto { get; set; }
 
-    [Required(ErrorMessage = "Indica qué postre te gustaría recibir.")]
-    [StringLength(150, MinimumLength = 2, ErrorMessage = "El postre debe tener entre 2 y 150 caracteres.")]
-    public string? Postre { get; set; }
+    [StringLength(150, ErrorMessage = "Cada opción admite hasta 150 caracteres.")]
+    public string? Opcion1 { get; set; }
 
-    [Required(ErrorMessage = "Indica dónde se puede comprar el postre.")]
-    [StringLength(150, MinimumLength = 2, ErrorMessage = "El lugar de compra debe tener entre 2 y 150 caracteres.")]
+    [StringLength(150, ErrorMessage = "Cada opción admite hasta 150 caracteres.")]
+    public string? Opcion2 { get; set; }
+
+    [StringLength(150, ErrorMessage = "Cada opción admite hasta 150 caracteres.")]
+    public string? Opcion3 { get; set; }
+
+    [StringLength(150, ErrorMessage = "El lugar de compra admite hasta 150 caracteres.")]
     public string? LugarCompra { get; set; }
 
-    [Required(ErrorMessage = "Escribe tu correo electrónico.")]
     [CorreoValido]
     public string? Correo { get; set; }
 
@@ -27,15 +34,84 @@ public sealed class ParticipanteForm
     /// <summary>Solo se usa al editar (campo oculto).</summary>
     public string? Codigo { get; set; }
 
-    public static ParticipanteForm Desde(Participante p) => new()
+    // Campo (no propiedad pública) para que el enlace del formulario no intente llenarlo con datos enviados.
+    private Empresa? empresa;
+
+    /// <summary>Indica la empresa cuyas reglas se aplican al validar. Devuelve el mismo formulario.</summary>
+    public ParticipanteForm Para(Empresa e)
+    {
+        empresa = e;
+        return this;
+    }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+        empresa is null ? [] : ReglasInscripcion.Validar(empresa, this);
+
+    public static ParticipanteForm Desde(Participante p, Empresa e) => new ParticipanteForm
     {
         NombreCompleto = p.NombreCompleto,
-        Postre = p.Postre,
+        Opcion1 = p.Opcion1,
+        Opcion2 = p.Opcion2,
+        Opcion3 = p.Opcion3,
         LugarCompra = p.LugarCompra,
         Asistira = p.Asistira,
         Correo = p.Correo,
         Codigo = p.Codigo,
-    };
+    }.Para(e);
+}
+
+/// <summary>Qué pide la inscripción según cómo configuró la empresa su intercambio, y los textos que lo describen.</summary>
+public static class ReglasInscripcion
+{
+    public const int MaximoOpciones = 3;
+
+    public static IEnumerable<ValidationResult> Validar(Empresa e, ParticipanteForm f)
+    {
+        var opciones = new[] { f.Opcion1, f.Opcion2, f.Opcion3 };
+        for (var i = 0; i < Opciones(e); i++)
+        {
+            var valor = Texto.Limpiar(opciones[i]);
+            if (valor.Length < 2)
+                yield return new ValidationResult(
+                    Opciones(e) == 1 ? $"Indica qué {e.Articulo} te gustaría recibir (al menos 2 caracteres)."
+                                     : $"Escribe la opción {i + 1} (al menos 2 caracteres).",
+                    [$"Opcion{i + 1}"]);
+        }
+        if (e.PedirLugarCompra && Texto.Limpiar(f.LugarCompra).Length < 2)
+            yield return new ValidationResult(
+                Opciones(e) == 1 ? "Indica dónde se puede comprar." : "Indica dónde se pueden comprar.",
+                [nameof(ParticipanteForm.LugarCompra)]);
+        if (e.ModoCorreo == ModoCorreo.Obligatorio && string.IsNullOrWhiteSpace(f.Correo))
+            yield return new ValidationResult("Escribe tu correo electrónico.", [nameof(ParticipanteForm.Correo)]);
+    }
+
+    /// <summary>Copia al participante solo lo que la empresa pide (lo demás queda vacío).</summary>
+    public static void Copiar(Empresa e, ParticipanteForm f, Participante p)
+    {
+        var n = Opciones(e);
+        p.Opcion1 = Texto.Limpiar(f.Opcion1);
+        p.Opcion2 = n >= 2 ? Texto.Limpiar(f.Opcion2) : "";
+        p.Opcion3 = n >= 3 ? Texto.Limpiar(f.Opcion3) : "";
+        p.LugarCompra = e.PedirLugarCompra ? Texto.Limpiar(f.LugarCompra) : "";
+        var correo = Servicios.Correo.Normalizar(f.Correo);
+        p.Correo = e.PideCorreo && correo.Length > 0 ? correo : null;
+        p.Asistira = f.Asistira == true;
+    }
+
+    public static int Opciones(Empresa e) => Math.Clamp(e.CantidadOpciones, 1, MaximoOpciones);
+
+    public static string Emoji(Empresa e) => e.Articulo.Contains("postre", StringComparison.OrdinalIgnoreCase) ? "🍰" : "🎁";
+
+    /// <summary>«Postre que le gustaría» / «Opciones de regalo que le gustarían».</summary>
+    public static string TituloOpciones(Empresa e) =>
+        Opciones(e) == 1 ? $"{Mayuscula(e.Articulo)} que le gustaría" : $"Opciones de {e.Articulo} que le gustarían";
+
+    /// <summary>«qué postre te gustaría recibir» / «3 opciones de regalo que te gustaría recibir».</summary>
+    public static string QueEscribe(Empresa e) =>
+        Opciones(e) == 1 ? $"qué {e.Articulo} te gustaría recibir" : $"{Opciones(e)} opciones de {e.Articulo} que te gustaría recibir";
+
+    public static string Mayuscula(string texto) =>
+        texto.Length == 0 ? texto : char.ToUpperInvariant(texto[0]) + texto[1..];
 }
 
 /// <summary>Valida el formato del correo con <see cref="Correo.EsValido"/>.</summary>

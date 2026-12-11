@@ -165,14 +165,28 @@ La misma página puede atender a varias empresas u organizaciones a la vez. Cada
 
 | Para | Dirección |
 |---|---|
-| Participantes de la empresa | `https://red-cetino-monteagudo-rivera.org/<empresa>` |
-| Organizador de la empresa | `https://red-cetino-monteagudo-rivera.org/<empresa>/gestion` (con la clave de esa empresa) |
-| Administrador general | `https://red-cetino-monteagudo-rivera.org/admin` (con la clave general) |
+| Participantes de la empresa | `https://3-12-95-79.sslip.io/<empresa>` |
+| Organizador de la empresa | `https://3-12-95-79.sslip.io/<empresa>/gestion` (con la clave de esa empresa) |
+| Administrador general | `https://3-12-95-79.sslip.io/admin` (con la clave general) |
+
+(La Red Cetino-Monteagudo-Rivera también usa `https://red-cetino-monteagudo-rivera.org`; ambas direcciones llevan a la misma página.)
 
 En **/admin** el administrador general:
 
-- **Crea una empresa**: nombre, dirección (p. ej. `acme`; si se deja vacía se arma con el nombre), subtítulo, fecha del sorteo y la clave de su organizador. La dirección no se puede cambiar después.
-- **Edita** el nombre, el subtítulo, la fecha o la clave del organizador.
+- **Crea una empresa**: nombre, dirección (p. ej. `acme`; si se deja vacía se arma con el nombre), subtítulo, fecha del sorteo, la clave de su organizador y **cómo será el intercambio** (ver abajo). La dirección no se puede cambiar después.
+- **Edita** el nombre, el subtítulo, la fecha, la clave del organizador o cómo es el intercambio.
+
+**¿Cómo será el intercambio?** Cada empresa lo configura a su medida:
+
+| Opción | Qué hace |
+|---|---|
+| ¿Qué se intercambia? | La palabra que usan los textos: «regalo», «postre», «libro»… («¿Qué *regalo* te gustaría recibir?»). |
+| Cantidad de opciones | Cada participante escribe 1, 2 o 3 opciones (p. ej. «elige 3 posibles regalos»); quien le regala ve todas y escoge una. |
+| Preguntar dónde se puede comprar | Agrega la pregunta «¿Dónde se puede comprar?». |
+| Correo del participante | **Obligatorio**, **opcional** o **no pedirlo**. Sin correo, el participante debe anotar su código. |
+| Enviar el amigo secreto por correo al sortear | Al pulsar **Realizar sorteo** (o **Rehacer**), a cada participante con correo le llega su amigo secreto y lo que le gustaría recibir. Desde el panel se puede **reenviar**. |
+
+Una empresa nueva empieza como intercambio de **regalos con 3 opciones**, con correo obligatorio y envío al sortear. La Red Cetino-Monteagudo-Rivera sigue como antes: un postre, con lugar de compra.
 - Marca con **⭐ Principal** la empresa que se muestra en la página de inicio y en las direcciones sin empresa (`/inscripcion`, `/consulta`, `/gestion`).
 - **Elimina** una empresa que ya no tenga inscritos (primero se vacía con «Limpiar todo» en su panel).
 

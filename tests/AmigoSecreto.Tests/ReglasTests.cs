@@ -203,3 +203,60 @@ public class AccesoEmpresaTests
     public void Redirige_al_acceso_de_la_empresa(string? volver, string? esperado) =>
         Assert.Equal(esperado, AccesoEmpresa.Desde(volver));
 }
+
+public class ReglasInscripcionTests
+{
+    private static Data.Empresa Empresa(int opciones = 1, bool lugar = true, Data.ModoCorreo correo = Data.ModoCorreo.Obligatorio) => new()
+    {
+        Slug = "acme", Nombre = "Acme", Subtitulo = "Intercambio de regalos",
+        Articulo = "regalo", CantidadOpciones = opciones, PedirLugarCompra = lugar, ModoCorreo = correo,
+    };
+
+    private static ParticipanteForm Form(string? o1 = "Taza", string? o2 = null, string? o3 = null, string? lugar = null, string? correo = "a@b.com") =>
+        new() { NombreCompleto = "Ana López", Opcion1 = o1, Opcion2 = o2, Opcion3 = o3, LugarCompra = lugar, Correo = correo, Asistira = true };
+
+    private static string[] Campos(Data.Empresa e, ParticipanteForm f) =>
+        ReglasInscripcion.Validar(e, f).SelectMany(r => r.MemberNames).ToArray();
+
+    [Fact]
+    public void Tres_opciones_exige_las_tres() =>
+        Assert.Equal(["Opcion2", "Opcion3"], Campos(Empresa(opciones: 3, lugar: false), Form(o2: " ", o3: null)));
+
+    [Fact]
+    public void Una_opcion_no_exige_las_demas() =>
+        Assert.Empty(Campos(Empresa(opciones: 1, lugar: false), Form()));
+
+    [Fact]
+    public void Lugar_solo_si_la_empresa_lo_pide()
+    {
+        Assert.Equal(["LugarCompra"], Campos(Empresa(lugar: true), Form(lugar: "")));
+        Assert.Empty(Campos(Empresa(lugar: false), Form(lugar: "")));
+    }
+
+    [Theory]
+    [InlineData(Data.ModoCorreo.Obligatorio, true)]
+    [InlineData(Data.ModoCorreo.Opcional, false)]
+    [InlineData(Data.ModoCorreo.NoPedir, false)]
+    public void Correo_vacio_segun_el_modo(Data.ModoCorreo modo, bool falla) =>
+        Assert.Equal(falla, Campos(Empresa(lugar: false, correo: modo), Form(correo: "")).Contains("Correo"));
+
+    [Fact]
+    public void Copiar_descarta_lo_que_la_empresa_no_pide()
+    {
+        var p = new Data.Participante { NombreCompleto = "x", NombreNormalizado = "X", Codigo = "ABCDEF", Opcion1 = "" };
+        ReglasInscripcion.Copiar(Empresa(opciones: 2, lugar: false, correo: Data.ModoCorreo.NoPedir),
+            Form(o1: " Taza ", o2: "Libro", o3: "Sobra", lugar: "Sobra", correo: "a@b.com"), p);
+        Assert.Equal(["Taza", "Libro"], p.Opciones);
+        Assert.Equal("", p.Opcion3);
+        Assert.Equal("", p.LugarCompra);
+        Assert.Null(p.Correo);
+    }
+
+    [Fact]
+    public void Correo_opcional_vacio_queda_nulo()
+    {
+        var p = new Data.Participante { NombreCompleto = "x", NombreNormalizado = "X", Codigo = "ABCDEF", Opcion1 = "" };
+        ReglasInscripcion.Copiar(Empresa(correo: Data.ModoCorreo.Opcional), Form(correo: "  "), p);
+        Assert.Null(p.Correo);
+    }
+}
